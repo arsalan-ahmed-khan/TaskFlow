@@ -1,0 +1,25 @@
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+
+# Local databases
+*.sqlite3
+instance/
+
+# Editor
+.vscode/
+
+# Postman local configuration
+.postman/
+postman/
