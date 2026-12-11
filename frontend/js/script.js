@@ -1,6 +1,8 @@
 
 // TaskFlow API
-const API_URL = "http://127.0.0.1:8000/api/tasks";
+const API_BASE_URL = "https://YOUR-BACKEND.onrender.com";
+
+const API_URL = `${API_BASE_URL}/api/tasks`;
 
 let allTasks = [];
 let editingTaskId = null;

@@ -1,26 +1,28 @@
 
+import os
 from flask import Flask, jsonify
 from flask_pymongo import PyMongo
 from flask_cors import CORS
 from routes.task_routes import register_task_routes
-
 from config import Config
 
-# Create Flask application
 app = Flask(__name__)
 
-# Load configuration
 app.config.from_object(Config)
 
-# Enable frontend-backend communication
-CORS(app)
+# Frontend-backend communication
+frontend_origin = os.getenv("FRONTEND_ORIGIN", "*")
 
-# Connect MongoDB
+CORS(app, resources={
+    r"/api/*": {"origins": frontend_origin}
+})
+
+# MongoDB connection
 mongo = PyMongo(app)
+
 register_task_routes(app, mongo)
 
 
-# Home route
 @app.route("/")
 def home():
     return jsonify({
@@ -29,10 +31,8 @@ def home():
     })
 
 
-# Database connection test
 @app.route("/api/health")
 def health():
-
     try:
         mongo.cx.admin.command("ping")
 
@@ -41,14 +41,16 @@ def health():
             "message": "Flask and MongoDB connected successfully!"
         }), 200
 
-    except Exception as e:
+    except Exception:
         return jsonify({
             "status": "error",
-            "message": "MongoDB connection failed",
-            "error": str(e)
+            "message": "MongoDB connection failed"
         }), 500
 
 
-# Run application
 if __name__ == "__main__":
-    app.run(debug=True, port=8000)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.getenv("PORT", 8000)),
+        debug=False
+    )
